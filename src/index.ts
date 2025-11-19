@@ -21,6 +21,9 @@ app.use("/api/services", serviceRoutes);
 app.use("/api/appointments", appointmentRoutes);
 
 app.use(errorHandler);
+app.get("/", (req, res) => {
+  res.send("BBshop Backend API is running...");
+});
 
 const port = process.env.PORT || 4000;
 app.listen(port, () => {
