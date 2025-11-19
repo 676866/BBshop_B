@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  pending
+  approved
+  completed
+  cancelled
+}
+
+model Customer {
+  id         Int          @id @default(autoincrement())
+  firstName  String
+  lastName   String
+  email      String?      @unique
+  phone      String?      @unique
+  isActive   Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+  appointments Appointment[]
+}
+
+model Staff {
+  id           Int          @id @default(autoincrement())
+  firstName    String
+  lastName     String
+  specialization String?
+  phone        String       @unique
+  isActive     Boolean      @default(true)
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+  appointments Appointment[]
+}
+
+model Service {
+  id             Int       @id @default(autoincrement())
+  serviceName    String
+  description    String?
+  durationMinutes Int
+  price          Float
+  isActive       Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  appointments   Appointment[]
+}
+
+model Appointment {
+  id               Int               @id @default(autoincrement())
+  customer         Customer?         @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  customerId       Int?
+  staff            Staff?            @relation(fields: [staffId], references: [id], onDelete: SetNull)
+  staffId          Int?
+  service          Service?          @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  serviceId        Int?
+  appointmentDate  DateTime
+  status           AppointmentStatus @default(pending)
+  isActive         Boolean           @default(true)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+}
+
+model Admin {
+  id         Int      @id @default(autoincrement())
+  username   String   @unique
+  password   String
+  createdAt  DateTime @default(now())
+}
